@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: booking-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: booking-service
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - booking-network
+
+  bot:
+    build: .
+    container_name: booking-bot
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/booking-service
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - booking-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  booking-network:
+    driver: bridge
